@@ -15,12 +15,12 @@
  * container del project group (que tiene padding 10px). Sin el
  * margin, la stripe queda 2px adentro y se nota un escalón.
  *
- * Los botones son decorativos en 1.3.c — los handlers entran cuando
- * la extensión y el webview hablen via postMessage (Fase 1.4).
+ * Los botones son decorativos por ahora; los handlers se cablean
+ * cuando la extensión y el webview hablen via postMessage.
  *
- * La variante "standalone" (vista Single project) la creamos en
- * 1.3.d como componente separado para no inflar este con un prop
- * boolean que cambia 4 estilos.
+ * La variante "standalone" (vista Single project) existe como
+ * componente separado en `AgentCardRunningStandalone.vue` para no
+ * inflar este con un prop boolean que cambia 4 estilos.
  *
  * Referencia: HANDOFF.md §2.8.1.
  */
@@ -90,7 +90,7 @@ const elapsedText = computed(() => formatElapsed(props.agent.elapsedMs));
   gap: 6px;
   /* Stripe 3px de status — color hardcoded a running porque este
    * componente solo se usa para running. */
-  border-left: 3px solid var(--color-info);
+  border-left: 3px solid var(--stripe-running);
   padding-left: 9px;
   /* Alinea el stripe con el borde interno del container del project
    * group, que tiene padding-left 10px. */
@@ -183,7 +183,7 @@ const elapsedText = computed(() => formatElapsed(props.agent.elapsedMs));
   position: absolute;
   inset: 0;
   width: 25%;
-  background: var(--color-info);
+  background: var(--stripe-running);
   border-radius: 1px;
 }
 .sweep-bar {
