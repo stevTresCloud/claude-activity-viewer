@@ -2,7 +2,7 @@
   "name": "claude-activity-viewer",
   "displayName": "Claude Activity Viewer",
   "description": "VS Code extension that surfaces your Claude Code agents live in a sidebar — a read-only activity viewer driven by Claude Code hooks. See running sub-agents, their model and context usage, and recent sessions, without leaving the editor.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "publisher": "stevTresCloud",
   "repository": {
@@ -41,10 +41,6 @@
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
-      {
-        "command": "claudeActivityViewer.hello",
-        "title": "Claude Activity Viewer: Hello"
-      },
       {
         "command": "claudeActivityViewer.rescan",
         "title": "Claude Activity Viewer: Rescan projects and sessions"
@@ -161,13 +157,13 @@
     "@types/node": "^22",
     "@types/vscode": "^1.120.0",
     "@vitejs/plugin-vue": "^5.2.0",
-    "@vscode/vsce": "^3.9.2",
-    "esbuild": "^0.24.0",
-    "happy-dom": "^15.11.7",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.9.3",
     "vite": "^6.0.0",
-    "vitest": "^3.2.4",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.3"
   }
 }

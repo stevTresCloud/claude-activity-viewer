@@ -532,7 +532,8 @@ describe('DashboardBridge — hydrate y persistencia', () => {
   it('round-trip: ingest → dispose (flush) → nuevo bridge hydrata el mismo agente', async () => {
     const ctx = makeContext();
     const { bridge: bridgeA } = makeBridge(ctx);
-    bridgeA.ingest(created(makeSnapshot({ id: 'persisted', status: 'done', completedAtIso: '2026-06-05T10:00:00.000Z' })));
+    // Fecha relativa: con una fija, hydrate evicta el agente pasados 30 días.
+    bridgeA.ingest(created(makeSnapshot({ id: 'persisted', status: 'done', completedAtIso: new Date().toISOString() })));
     await bridgeA.dispose();
 
     const { bridge: bridgeB } = makeBridge(ctx);
