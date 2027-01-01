@@ -67,7 +67,8 @@ const fillColor = computed(() => {
 // "116k / 200k · 58%"  cuando hay tokens
 // "58%"                 cuando solo hay pct
 
-const formatK = (n: number) => `${Math.round(n / 1000)}k`;
+const formatK = (n: number) =>
+  n >= 1_000_000 ? `${n / 1_000_000}M` : `${Math.round(n / 1000)}k`;
 
 const labelRight = computed(() => {
   // contextTokens > 0 → versión larga "119k / 200k · 60%" que

@@ -93,8 +93,12 @@ const elapsedText = computed(() => {
     </div>
 
     <!-- === L3: context bar === -->
-    <div v-if="agent.contextUsedPct !== undefined" class="line indented">
-      <ContextBar :pct="agent.contextUsedPct" :context-tokens="agent.contextTokens" />
+    <div v-if="agent.contextTokens !== undefined" class="line indented">
+      <ContextBar
+        :pct="agent.contextUsedPct ?? 0"
+        :context-tokens="agent.contextTokens"
+        :tokens-total="agent.contextWindow"
+      />
     </div>
 
     <!-- === L4: sweeping progress bar === -->

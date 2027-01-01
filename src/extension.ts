@@ -34,16 +34,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const channel = vscode.window.createOutputChannel('Claude Activity Viewer');
   context.subscriptions.push(channel);
 
-  // Comando smoke histórico: confirma que el extension host nos puede
-  // disparar comandos.
-  const helloCmd = vscode.commands.registerCommand(
-    'claudeActivityViewer.hello',
-    () => {
-      vscode.window.showInformationMessage('Claude Activity Viewer activo.');
-    },
-  );
-  context.subscriptions.push(helloCmd);
-
   // === Bridge: store del observador ===
   // Registry de agentes + broadcast a los webviews + persistencia.
   // Su fuente de datos es el ingester (vía bridge.ingest).

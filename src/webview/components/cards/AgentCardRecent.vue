@@ -69,16 +69,21 @@ const presentation = computed(() => presentationFor(props.agent.status));
 // === Meta — duración + tokens + costo si done ===
 //
 // HANDOFF §2.10 dicta misma grilla "Xm Ys" para done/failed/cancelled.
-// done agrega "· {tokens}k · ${cost}" porque tiene cost/tokens útiles;
+// done agrega "· {tokens}k · ${cost}" cuando existen esos datos;
 // failed/cancelled dejan solo la duración para no contaminar visual con
 // métricas parciales que no representan trabajo completo.
 
 const meta = computed(() => {
   const duration = formatElapsed(props.agent.durationMs);
   if (props.agent.status === 'done') {
-    const tokens = formatTokens(props.agent.tokensUsed);
-    const cost = formatCostUsd(props.agent.costUsd);
-    return `${duration} · ${tokens} · ${cost}`;
+    const { tokensUsed, costUsd } = props.agent;
+    return [
+      duration,
+      tokensUsed ? formatTokens(tokensUsed) : '',
+      costUsd ? formatCostUsd(costUsd) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
   return duration;
 });

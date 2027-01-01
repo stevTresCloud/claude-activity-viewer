@@ -39,12 +39,9 @@ import type { AgentMetrics } from '../shared/dashboard-protocol';
 
 // === Constantes ===
 
-/**
- * Context window por defecto de los modelos Claude actuales
- * (Opus/Sonnet/Haiku 4.x). El denominador de `contextUsedPct`.
- */
+/** Context window hasta la generación 4. El denominador de `contextUsedPct`. */
 const DEFAULT_CONTEXT_WINDOW = 200_000;
-/** Context window del beta de 1M tokens, señalado por el sufijo `[1m]`. */
+/** Context window desde la generación 5, y de la 4 con el sufijo `[1m]`. */
 const ONE_MILLION_CONTEXT_WINDOW = 1_000_000;
 
 // === Tipos ===
@@ -137,6 +134,7 @@ export async function extractMetrics(
       (usage.cache_creation_input_tokens ?? 0);
     const window = contextWindowFor(lastAssistant.message.model);
     metrics.contextTokens = contextTokens;
+    metrics.contextWindow = window;
     metrics.contextUsedPct = Math.round((contextTokens / window) * 100);
     metrics.tokensUsed = usage.output_tokens ?? 0;
   }
@@ -149,12 +147,15 @@ export async function extractMetrics(
 // ====================================================================
 
 /**
- * Context window del modelo. El beta de 1M tokens se marca con el
- * sufijo `[1m]` en el id (ej. `claude-opus-4-8[1m]`); el resto usa el
- * default de 200k.
+ * Context window del modelo: 1M desde la generación 5
+ * (`claude-opus-5-6`) y con el sufijo `[1m]` en la 4
+ * (`claude-opus-4-8[1m]`); el resto usa el default de 200k.
  */
 export function contextWindowFor(rawModel: string): number {
-  return /\[1m\]/i.test(rawModel)
+  const generation = Number(
+    /(?:opus|sonnet|haiku|fable)-(\d{1,2})(?!\d)/i.exec(rawModel)?.[1] ?? 0,
+  );
+  return generation >= 5 || /\[1m\]/i.test(rawModel)
     ? ONE_MILLION_CONTEXT_WINDOW
     : DEFAULT_CONTEXT_WINDOW;
 }
@@ -166,7 +167,7 @@ export function contextWindowFor(rawModel: string): number {
  *   - `claude-sonnet-4-6`          → "Sonnet 4.6"
  *   - `claude-3-5-haiku-20241022`  → "Haiku 3.5"
  *
- * Best-effort: si no reconoce la familia (opus/sonnet/haiku), devuelve
+ * Best-effort: si no reconoce la familia (opus/sonnet/haiku/fable), devuelve
  * el id crudo tal cual — preferimos algo honesto a esconder el dato.
  */
 export function prettifyModel(rawModel: string): string {
@@ -177,7 +178,7 @@ export function prettifyModel(rawModel: string): string {
     .replace(/-\d{8}$/, ''); // fecha trailing (ej. -20241022)
 
   const tokens = cleaned.split('-').filter(Boolean);
-  const family = tokens.find((t) => /^(opus|sonnet|haiku)$/i.test(t));
+  const family = tokens.find((t) => /^(opus|sonnet|haiku|fable)$/i.test(t));
   if (!family) return rawModel;
 
   const numbers = tokens.filter((t) => /^\d+$/.test(t));

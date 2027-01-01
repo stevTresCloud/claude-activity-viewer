@@ -157,7 +157,7 @@ export interface AgentSnapshot {
   /**
    * Tokens cargados en el context window activo del modelo. Suma
    * input + cacheRead + cacheCreation. Coincide matemáticamente
-   * con `contextUsedPct` (= contextTokens / 200_000 * 100). El
+   * con `contextUsedPct` (= contextTokens / contextWindow * 100). El
    * ContextBar lo usa como numerador de la fracción "Xk / 200k".
    *
    * Distinto de `tokensUsed` que mide el COSTO billable del turno
@@ -167,6 +167,8 @@ export interface AgentSnapshot {
    * (sin cache, costo efectivo).
    */
   contextTokens?: number;
+  /** Tamaño del context window del modelo, el denominador de la barra. */
+  contextWindow?: number;
   currentTool?: string;
   tokensUsed?: number;
   /**
@@ -257,7 +259,7 @@ export interface AgentCompletedResult {
  */
 export type AgentMetrics = Pick<
   AgentSnapshot,
-  'model' | 'contextTokens' | 'contextUsedPct' | 'tokensUsed'
+  'model' | 'contextTokens' | 'contextWindow' | 'contextUsedPct' | 'tokensUsed'
 >;
 
 // === Eventos Extension → Webview ===

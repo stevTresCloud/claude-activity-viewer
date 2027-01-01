@@ -86,6 +86,7 @@ describe('extractMetrics', () => {
     expect(m).toEqual({
       model: 'Opus 4.8',
       contextTokens: 100_000,
+      contextWindow: 200_000,
       contextUsedPct: 50, // 100000 / 200000 = 50%
       tokensUsed: 500,
     });
@@ -170,6 +171,7 @@ describe('prettifyModel', () => {
     expect(prettifyModel('claude-opus-4-8[1m]')).toBe('Opus 4.8 (1M)');
     expect(prettifyModel('claude-sonnet-4-6')).toBe('Sonnet 4.6');
     expect(prettifyModel('claude-haiku-4-5-20251001')).toBe('Haiku 4.5');
+    expect(prettifyModel('claude-fable-5-2')).toBe('Fable 5.2');
     expect(prettifyModel('claude-3-5-haiku-20241022')).toBe('Haiku 3.5');
   });
 
@@ -179,7 +181,11 @@ describe('prettifyModel', () => {
 });
 
 describe('contextWindowFor', () => {
-  it('200k por defecto, 1M con sufijo [1m] (case-insensitive)', () => {
+  it('200k hasta la generación 4, 1M desde la 5 o con sufijo [1m]', () => {
+    expect(contextWindowFor('claude-opus-5-6')).toBe(1_000_000);
+    expect(contextWindowFor('claude-haiku-5-5')).toBe(1_000_000);
+    expect(contextWindowFor('claude-haiku-4-5-20251001')).toBe(200_000);
+    expect(contextWindowFor('claude-3-5-haiku-20241022')).toBe(200_000);
     expect(contextWindowFor('claude-opus-4-8')).toBe(200_000);
     expect(contextWindowFor('claude-opus-4-8[1m]')).toBe(1_000_000);
     expect(contextWindowFor('claude-opus-4-8[1M]')).toBe(1_000_000);
