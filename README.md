@@ -1,6 +1,10 @@
 # Claude Activity Viewer
 
-> A read-only activity viewer for your Claude Code agents. Whenever Claude Code spawns sub-agents, they show up live in a VS Code sidebar — model, context usage, status and recent sessions — without leaving the editor.
+> A read-only activity viewer for your Claude Code agents. Whenever Claude Code spawns sub-agents, they show up live in a VS Code sidebar, next to your recent sessions. Click one to read its log, model and context usage without leaving the editor.
+
+![The sidebar with three running agents and the detail panel of one of them](docs/dashboard.png)
+
+*Sample data.*
 
 ## What it does
 
@@ -13,15 +17,15 @@ It's **read-only** — it observes, it never spawns, cancels or drives agents. N
 ## Why use it
 
 - **See your sub-agents.** A live `NOW PLAYING / UP NEXT / RECENT` board for every agent Claude Code launches, grouped by project, session and working directory.
-- **Know what each agent is doing.** Per-agent detail panel with the streaming log (thinking, tool calls, tool results) and the model + tokens + context% pulled from the transcript.
+- **Know what each agent is doing.** Per-agent detail panel with the live log of tool calls and results and the model + tokens + context% pulled from the transcript.
 - **Spot stalls.** Running agents pulse while active; an agent that goes quiet for a while is flagged as idle without being dropped from the board.
 - **Pick up past work.** A scanner reads your `~/.claude/projects/` history and lets you resume a past session in the Claude Code chat or a new terminal.
 - **Stay in the editor.** A status-bar count of running agents, and a toast when each one finishes.
 
 ## Install
 
-1. Download `claude-activity-viewer-0.3.0.vsix` from [Releases](https://github.com/stevTresCloud/claude-activity-viewer/releases).
-2. Install it: `code --install-extension claude-activity-viewer-0.3.0.vsix` (or right-click the `.vsix` in VS Code → *Install Extension VSIX*).
+1. Download `claude-activity-viewer-0.4.0.vsix` from [Releases](https://github.com/stevTresCloud/claude-activity-viewer/releases).
+2. Install it: `code --install-extension claude-activity-viewer-0.4.0.vsix` (or right-click the `.vsix` in VS Code → *Install Extension VSIX*).
 3. Reload VS Code.
 4. Run **`Claude Activity Viewer: Install global activity hooks`** from the Command Palette (`Ctrl+Shift+P`). This is a one-time step — it writes the activity hooks into your global `~/.claude/settings.json` so every Claude Code session streams its agents into the dashboard.
 
@@ -32,7 +36,7 @@ It's **read-only** — it observes, it never spawns, cancels or drives agents. N
 1. Open the **Claude Agents** view from the Activity Bar — the dashboard sidebar appears.
 2. Start a Claude Code session that spawns sub-agents. For example, in any Claude Code chat:
 
-   > *Lanza 3 subagentes en paralelo (read-only): uno que mapee la estructura del repo, uno que busque los TODO/FIXME, uno que resuma los archivos de config.*
+   > *Launch 3 read-only sub-agents in parallel: one to map the repository structure, one to find every TODO and FIXME, and one to summarise the config files.*
 
 3. Watch `NOW PLAYING` fill with the running agents — pulsing, grouped under their project and session.
 4. Click any card to open its detail panel (an editor tab) with the live log and the model / tokens / context% from the transcript.
@@ -42,7 +46,7 @@ It's **read-only** — it observes, it never spawns, cancels or drives agents. N
 
 - **Sidebar dashboard** — `NOW PLAYING / UP NEXT / RECENT`, grouped by `project · session · directory`, with a short session id and branch in each group header.
 - **Liveness indicator** — running agents pulse; one that stops emitting activity is marked idle (without leaving the board); finished agents show their honest duration.
-- **Detail panel** in an editor tab — per-agent streaming log (thinking, tool calls, tool results) plus `ModelBadge`, token count and a context-usage bar, all read on demand from the session transcript.
+- **Detail panel** in an editor tab — the live log of tool calls and results, plus the model, token count and context-usage bar read from the session transcript.
 - **Completion toast** — an optional notification when an agent reaches a terminal state, with a shortcut to open its detail panel.
 - **Session scanner** — parses your `~/.claude/projects/*.jsonl` history into the `RECENT` lane and offers to **resume** past sessions in the chat or a new terminal.
 - **Status bar** — a live count of running agents (click to focus the dashboard).
@@ -73,7 +77,7 @@ Claude Code session ──hooks──▶ NDJSON spool ──tail──▶ ingest
 ~/.claude/projects/*.jsonl ──session scanner──────────────────────────────┘ (RECENT / resume)
 ```
 
-The activity hooks (`SubagentStart` / `SubagentStop` / `Stop` / `SessionEnd`) append events to a spool file; the extension tails it, translates each event through a per-agent state machine, and feeds a read-only store that the Vue dashboard renders. The session scanner is an independent pipeline that reads your past `.jsonl` transcripts for the `RECENT` lane and resume. Per-agent metrics (model, tokens, context%) are read from the transcript on demand when you open a detail panel.
+The activity hooks (`SubagentStart`, `PreToolUse`, `PostToolUse`, `SubagentStop`, `Stop`, `SessionStart` and `SessionEnd`) append events to a spool file; the extension tails it, translates each event through a per-agent state machine, and feeds a read-only store that the Vue dashboard renders. The session scanner is an independent pipeline that reads your past `.jsonl` transcripts for the `RECENT` lane and resume. Per-agent metrics (model, tokens, context%) are read from the transcript on demand when you open a detail panel.
 
 <details>
 <summary><b>Build from source</b></summary>

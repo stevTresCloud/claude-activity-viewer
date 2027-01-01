@@ -4,16 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-Cambios posteriores al tag `v0.3.0`, sin nueva versión publicada (uso personal).
+## [0.4.0] — 2027-01-01
 
 ### Changed
 
 - **Renamed to Claude Activity Viewer.** The project's public name now matches what it does: a read-only viewer, not an orchestrator. The display name, command titles, settings namespace (`claudeOrchestrator.*` → `claudeActivityViewer.*`), output channel, status-bar entry and the GitHub repository (`claude-orchestrator` → `claude-activity-viewer`) all use the new name. The hook spool directory moved from `~/.claude/claude-orchestrator/` to `~/.claude/claude-activity-viewer/` — reinstall the global activity hooks (`Uninstall` then `Install`) so the dashboard keeps receiving events.
+- Updated the dependencies with known vulnerabilities.
 
 ### Fixed
 
+- **Context usage for current models.** The bar always divided by 200k tokens, so models with a 1M window could show more than 100%. It now uses each model's own window.
+- **No more empty figures.** Running cards showed `Context 0%` and the detail panel showed `computing…` for a cost the viewer never reads. Both now stay hidden until there is a value.
 - **Cancelled / interrupted agents no longer linger as "running".** When a sub-agent is interrupted (e.g. Esc), Claude Code emits no `SubagentStop`, so the agent stayed in `NOW PLAYING` until the next IDE restart. Two complementary mechanisms now close it:
   - **Event-driven:** the ingester reconciles still-running agents on their session's `Stop` (end of turn) and `SessionEnd`, marking them `cancelled` (honest `—` duration). Agents still running in the background (reported in `Stop.background_tasks`) are skipped so they are not closed prematurely.
   - **Time-based backstop:** a periodic sweep cancels any `running` agent that has emitted no activity for `claudeActivityViewer.staleAgentSec` seconds (default 20) — covering sessions that never emit a prompt `Stop`. If the agent resumes emitting activity it is revived automatically. Set the value to 0 to disable the sweep.
@@ -21,6 +22,10 @@ Cambios posteriores al tag `v0.3.0`, sin nueva versión publicada (uso personal)
 ### Added
 
 - **`claudeActivityViewer.staleAgentSec` setting** (default 20) — inactivity window before a still-running agent is reconciled to `cancelled`.
+
+### Removed
+
+- The `Hello` test command.
 
 ## [0.3.0] — 2026-06-07
 
